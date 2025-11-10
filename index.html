@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/babel-standalone@6.26.0/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.3.2"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const initialStudents = [
+      { id: 1, name: 'Nguyen Van A', age: 20 },
+      { id: 2, name: 'Tran Thi B', age: 21 }
+    ];
+
+    const App = () => {
+      const [students, setStudents] = React.useState(initialStudents);
+      const [name, setName] = React.useState('');
+      const [age, setAge] = React.useState('');
+      const [editId, setEditId] = React.useState(null);
+
+      const addStudent = () => {
+        if (name && age) {
+          const newStudent = { id: students.length + 1, name, age };
+          setStudents([...students, newStudent]);
+          setName('');
+          setAge('');
+        }
+      };
+
+      const deleteStudent = (id) => {
+        setStudents(students.filter(student => student.id !== id));
+      };
+
+      const startEdit = (id) => {
+        const student = students.find(s => s.id === id);
+        setName(student.name);
+        setAge(student.age);
+        setEditId(id);
+      };
+
+      const saveEdit = () => {
+        if (name && age) {
+          setStudents(students.map(student => 
+            student.id === editId ? { ...student, name, age } : student
+          ));
+          setName('');
+          setAge('');
+          setEditId(null);
+        }
+      };
+
+      return (
+        <div className="container mx-auto p-4">
+          <h1 className="text-2xl font-bold mb-4">Student List</h1>
+          <div className="mb-4">
+            <input
+              className="border p-2 mr-2"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Name"
+            />
+            <input
+              className="border p-2 mr-2"
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+              placeholder="Age"
+            />
+            {editId ? (
+              <button className="bg-blue-500 text-white p-2" onClick={saveEdit}>Save</button>
+            ) : (
+              <button className="bg-green-500 text-white p-2" onClick={addStudent}>Add</button>
+            )}
+          </div>
+          <ul className="space-y-2">
+            {students.map(student => (
+              <li key={student.id} className="p-2 bg-gray-100 rounded flex justify-between">
+                <span><strong>{student.name}</strong>, Age: {student.age}</span>
+                <div>
+                  <button className="bg-yellow-500 text-white p-1 mr-2" onClick={() => startEdit(student.id)}>Edit</button>
+                  <button className="bg-red-500 text-white p-1" onClick={() => deleteStudent(student.id)}>Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
